@@ -1,0 +1,74 @@
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Manage Items</h1>
+        <div class="page-header-actions">
+            <span class="results-info">
+                <%= totalCount %> items
+            </span>
+            <a href="/admin/items?showDeleted=true"
+                class="btn btn--outline btn--sm <%= query.showDeleted === 'true' ? 'btn--active' : '' %>">
+                <%= query.showDeleted==='true' ? '✓ Showing Deleted' : 'Show Deleted' %>
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>By</th>
+                    <th>Matches</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% items.forEach(function(item) { %>
+                    <tr class="<%= item.isDeleted ? 'row--deleted' : '' %>">
+                        <td><a href="/items/<%= item._id %>">
+                                <%= item.title %>
+                            </a></td>
+                        <td><span class="badge badge--<%= item.type %>">
+                                <%= item.type %>
+                            </span></td>
+                        <td>
+                            <%= item.category %>
+                        </td>
+                        <td><span class="badge badge--<%= item.status %>">
+                                <%= item.status %>
+                            </span></td>
+                        <td>
+                            <%= item.createdBy ? item.createdBy.name : 'N/A' %>
+                        </td>
+                        <td>
+                            <%= item.matches ? item.matches.length : 0 %>
+                        </td>
+                        <td>
+                            <%= new Date(item.createdAt).toLocaleDateString() %>
+                        </td>
+                        <td class="actions-cell">
+                            <% if (item.isDeleted) { %>
+                                <form action="/admin/items/<%= item._id %>/restore" method="POST" class="inline-form">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn--success btn--xs">Restore</button>
+                                </form>
+                                <% } else { %>
+                                    <form action="/admin/items/<%= item._id %>/delete" method="POST" class="inline-form"
+                                        onsubmit="return confirm('Soft-delete this item?')">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="btn btn--danger btn--xs">Delete</button>
+                                    </form>
+                                    <% } %>
+                        </td>
+                    </tr>
+                    <% }); %>
+            </tbody>
+        </table>
+    </div>
+
+    <%- include('../partials/pagination') %>
+</div>

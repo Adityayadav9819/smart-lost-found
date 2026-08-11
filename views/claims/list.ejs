@@ -1,0 +1,59 @@
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">My Claims</h1>
+        <a href="/claims/review" class="btn btn--outline">📋 Review Claims on My Items</a>
+    </div>
+
+    <% if (claims.length> 0) { %>
+        <div class="claims-list">
+            <% claims.forEach(function(claim) { %>
+                <div class="claim-card claim-card--<%= claim.status %>">
+                    <div class="claim-card-header">
+                        <div>
+                            <% if (claim.item) { %>
+                                <a href="/items/<%= claim.item._id %>" class="claim-item-title">
+                                    <%= claim.item.title %>
+                                </a>
+                                <div class="claim-badges">
+                                    <span class="badge badge--<%= claim.item.type %>">
+                                        <%= claim.item.type %>
+                                    </span>
+                                    <span class="badge badge--category">
+                                        <%= claim.item.category %>
+                                    </span>
+                                </div>
+                                <% } else { %>
+                                    <span class="text-muted">Item no longer available</span>
+                                    <% } %>
+                        </div>
+                        <span class="claim-status claim-status--<%= claim.status %>">
+                            <%= claim.status==='pending' ? '⏳ Pending' : claim.status==='accepted' ? '✅ Accepted'
+                                : '❌ Rejected' %>
+                        </span>
+                    </div>
+                    <div class="claim-card-body">
+                        <p class="claim-answer"><strong>Your answer:</strong>
+                            <%= claim.verificationAnswer %>
+                        </p>
+                        <% if (claim.reviewNote) { %>
+                            <p class="claim-review-note"><strong>Review note:</strong>
+                                <%= claim.reviewNote %>
+                            </p>
+                            <% } %>
+                    </div>
+                    <div class="claim-card-footer">
+                        <span>Submitted: <%= new Date(claim.createdAt).toLocaleDateString() %></span>
+                        <% if (claim.reviewedAt) { %>
+                            <span>Reviewed: <%= new Date(claim.reviewedAt).toLocaleDateString() %></span>
+                            <% } %>
+                    </div>
+                </div>
+                <% }); %>
+        </div>
+        <% } else { %>
+            <div class="empty-state">
+                <p>You haven't made any claims yet. Browse items and claim ones you recognize!</p>
+                <a href="/items" class="btn btn--primary" style="margin-top:1rem">Browse Items</a>
+            </div>
+            <% } %>
+</div>

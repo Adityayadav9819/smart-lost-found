@@ -1,0 +1,137 @@
+<div class="container">
+    <a href="/items" class="btn btn--outline btn--sm" style="margin-bottom: 1.5rem; display: inline-block;">← Back to
+        Items</a>
+
+    <div class="detail-card">
+        <div class="detail-grid">
+            <div class="detail-image">
+                <% if (item.image) { %>
+                    <img src="/uploads/<%= item.image %>" alt="<%= item.title %>" class="detail-img">
+                    <% } else { %>
+                        <div class="detail-img-placeholder">
+                            <span>📦</span>
+                            <p>No image uploaded</p>
+                        </div>
+                        <% } %>
+
+                            <% if (item.location && item.location.coordinates && item.location.coordinates[0] !==0) { %>
+                                <div id="detailMap"
+                                    style="height:200px; border-radius:var(--radius-md); margin-top:1rem; border:1px solid var(--border);">
+                                </div>
+                                <% if (item.location.name) { %>
+                                    <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.4rem">📍 <%=
+                                            item.location.name %>
+                                    </p>
+                                    <% } %>
+                                        <% } %>
+            </div>
+
+            <div class="detail-info">
+                <div class="detail-badges">
+                    <span class="badge badge--<%= item.type %> badge--lg">
+                        <%= item.type.toUpperCase() %>
+                    </span>
+                    <span class="badge badge--<%= item.status %> badge--lg">
+                        <%= item.status.toUpperCase() %>
+                    </span>
+                    <span class="badge badge--category">
+                        <%= item.category %>
+                    </span>
+                </div>
+
+                <h1 class="detail-title">
+                    <%= item.title %>
+                </h1>
+                <p class="detail-desc">
+                    <%= item.description %>
+                </p>
+
+                <div class="detail-meta">
+                    <div class="detail-meta-item">
+                        <span class="detail-meta-label">Reported By</span>
+                        <span class="detail-meta-value">
+                            <%= item.createdBy ? item.createdBy.name : 'Unknown' %>
+                        </span>
+                    </div>
+                    <% if (item.createdBy && item.createdBy.email) { %>
+                        <div class="detail-meta-item">
+                            <span class="detail-meta-label">Contact Email</span>
+                            <span class="detail-meta-value">📧 <a href="mailto:<%= item.createdBy.email %>">
+                                    <%= item.createdBy.email %>
+                                </a></span>
+                        </div>
+                        <% } %>
+                            <div class="detail-meta-item">
+                                <span class="detail-meta-label">Date Reported</span>
+                                <span class="detail-meta-value">
+                                    <%= new Date(item.createdAt).toLocaleDateString('en-US', { year: 'numeric' ,
+                                        month: 'long' , day: 'numeric' }) %>
+                                </span>
+                            </div>
+                            <div class="detail-meta-item">
+                                <span class="detail-meta-label">Category</span>
+                                <span class="detail-meta-value">
+                                    <%= item.category.charAt(0).toUpperCase() + item.category.slice(1) %>
+                                </span>
+                            </div>
+                </div>
+
+                <div class="detail-actions">
+                    <% if (item.matches && item.matches.length> 0) { %>
+                        <a href="/items/<%= item._id %>/matches" class="btn btn--accent">🤖 View <%= item.matches.length
+                                %> AI Match(es)</a>
+                        <% } else { %>
+                            <span class="text-muted">No AI matches found yet</span>
+                            <% } %>
+
+                                <% if (currentUser && item.createdBy && currentUser._id.toString()
+                                    !==item.createdBy._id.toString()) { %>
+                                    <a href="/messages/<%= item._id %>/<%= item.createdBy._id %>"
+                                        class="btn btn--primary">💬 Send Message</a>
+                                    <% if (item.status==='open' || item.status==='claimed' ) { %>
+                                        <a href="/claims/<%= item._id %>/submit" class="btn btn--success">✋ Claim This
+                                            Item</a>
+                                        <% } %>
+                                            <% } %>
+
+                                                <% if (currentUser && item.createdBy &&
+                                                    currentUser._id.toString()===item.createdBy._id.toString()) { %>
+                                                    <a href="/claims/review" class="btn btn--outline">📋 Review
+                                                        Claims</a>
+                                                    <form action="/items/<%= item._id %>/delete" method="POST"
+                                                        class="inline-form" onsubmit="return confirm('Are you sure?')">
+                                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                        <button type="submit" class="btn btn--danger">Delete</button>
+                                                    </form>
+                                                    <% } %>
+                </div>
+
+                <% if (typeof qrCodeUrl !== 'undefined') { %>
+                <div class="qr-code-section" style="margin-top: 2rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); text-align: center; background-color: var(--surface);">
+                    <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem;">Item QR Code & Campus Flyer</h3>
+                    <img src="<%= qrCodeUrl %>" alt="QR Code" style="max-width: 150px; height: auto;">
+                    <br>
+                    <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 0.5rem;">
+                        <a href="<%= qrCodeUrl %>" download="item-<%= item._id %>-qr.png" class="btn btn--outline btn--sm">Download QR Image</a>
+                        <a href="/items/<%= item._id %>/poster-pdf" target="_blank" class="btn btn--primary btn--sm">🖨️ Print Campus Poster (PDF)</a>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<% if (item.location && item.location.coordinates && item.location.coordinates[0] !==0) { %>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        var lat = <%= item.location.coordinates[1] %>;
+        var lng = <%= item.location.coordinates[0] %>;
+        var miniMap = L.map('detailMap').setView([lat, lng], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap', maxZoom: 19
+        }).addTo(miniMap);
+        L.marker([lat, lng]).addTo(miniMap);
+    </script>
+    <% } %>

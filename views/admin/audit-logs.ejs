@@ -1,0 +1,55 @@
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Audit Logs</h1>
+        <span class="results-info">
+            <%= totalCount %> log entries
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>Performed By</th>
+                    <th>Target Type</th>
+                    <th>Target ID</th>
+                    <th>IP Address</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (logs.length> 0) { %>
+                    <% logs.forEach(function(log) { %>
+                        <tr>
+                            <td><span class="badge badge--audit">
+                                    <%= log.action %>
+                                </span></td>
+                            <td>
+                                <%= log.performedBy ? log.performedBy.name : 'N/A' %>
+                            </td>
+                            <td>
+                                <%= log.targetType %>
+                            </td>
+                            <td class="mono">
+                                <%= log.targetId ? log.targetId.toString().slice(-8) : 'N/A' %>
+                            </td>
+                            <td class="mono">
+                                <%= log.ipAddress || 'N/A' %>
+                            </td>
+                            <td>
+                                <%= new Date(log.timestamp).toLocaleString() %>
+                            </td>
+                        </tr>
+                        <% }); %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No audit logs yet.</td>
+                                </tr>
+                                <% } %>
+            </tbody>
+        </table>
+    </div>
+
+    <%- include('../partials/pagination') %>
+</div>

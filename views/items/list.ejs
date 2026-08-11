@@ -1,0 +1,246 @@
+<div class="container">
+    <% 
+      const curUser = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null;
+      const userEm = (curUser && curUser.email) ? curUser.email.toLowerCase() : '';
+      const isVesMember = userEm.endsWith('@ves.ac.in') || (curUser && curUser.institutionName && curUser.institutionName.includes('VES')) || (typeof isInstitutionalUser !== 'undefined' && isInstitutionalUser);
+      const currentCollegeName = (curUser && curUser.institutionName) ? curUser.institutionName : (isVesMember ? 'VES College of Arts, Science & Commerce (Autonomous)' : '');
+      const scopeVal = (typeof activeScope !== 'undefined') ? activeScope : (locals.activeScope || 'all');
+    %>
+
+    <% if (isVesMember) { %>
+        <!-- Dedicated VES College Campus Hero Banner -->
+        <div class="ves-campus-hero" style="background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 50%, #6366f1 100%); color: #ffffff; padding: 2.25rem; border-radius: var(--radius-xl); margin-bottom: 2rem; box-shadow: 0 15px 30px -5px rgba(67, 56, 202, 0.35); position: relative; overflow: hidden;">
+            <div style="position: absolute; right: -20px; bottom: -30px; opacity: 0.12; font-size: 11rem; pointer-events: none; user-select: none;">🏫</div>
+            <div style="position: relative; z-index: 2; max-width: 800px;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); padding: 0.35rem 0.95rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 0.85rem; text-transform: uppercase; border: 1px solid rgba(255, 255, 255, 0.25);">
+                    🎓 Official Campus Portal
+                </div>
+                <h1 style="font-size: 2.1rem; font-weight: 800; color: #ffffff; line-height: 1.2; margin: 0 0 0.6rem 0;">
+                    <%= currentCollegeName %>
+                </h1>
+                <p style="font-size: 1rem; color: rgba(255, 255, 255, 0.92); margin: 0 0 1.5rem 0; line-height: 1.55;">
+                    Private Lost & Found network for students, faculty & staff of <%= currentCollegeName %>. Items reported here are strictly isolated to your college campus.
+                </p>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+                    <a href="/items/create" class="btn" style="background: #ffffff; color: #4338ca; font-weight: 800; padding: 0.75rem 1.6rem; border-radius: var(--radius-md); text-decoration: none; box-shadow: var(--shadow-md);">
+                        + Report Campus Item
+                    </a>
+                    <a href="/items/my-reports" class="btn" style="background: rgba(255, 255, 255, 0.15); color: #ffffff; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: var(--radius-md); text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.3);">
+                        📋 My Reported Items
+                    </a>
+                </div>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="page-header">
+            <h1 class="page-title"><%= title %></h1>
+            <a href="/items/create" class="btn btn--primary">+ Report Item</a>
+        </div>
+    <% } %>
+
+    <!-- Filters -->
+    <div class="filter-card">
+        <form action="/items" method="GET" class="filter-form">
+            <div class="filter-grid">
+                <div class="form-group">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="keyword" class="form-input" placeholder="Search items..."
+                        value="<%= query.keyword || '' %>">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Type</label>
+                    <select name="type" class="form-input">
+                        <option value="">All Types</option>
+                        <option value="lost" <%=query.type==='lost' ? 'selected' : '' %>>Lost</option>
+                        <option value="found" <%=query.type==='found' ? 'selected' : '' %>>Found</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-input">
+                        <option value="">All Categories</option>
+                        <option value="electronics" <%=query.category==='electronics' ? 'selected' : '' %>>Electronics
+                        </option>
+                        <option value="clothing" <%=query.category==='clothing' ? 'selected' : '' %>>Clothing</option>
+                        <option value="documents" <%=query.category==='documents' ? 'selected' : '' %>>Documents
+                        </option>
+                        <option value="keys" <%=query.category==='keys' ? 'selected' : '' %>>Keys</option>
+                        <option value="bags" <%=query.category==='bags' ? 'selected' : '' %>>Bags</option>
+                        <option value="accessories" <%=query.category==='accessories' ? 'selected' : '' %>>Accessories
+                        </option>
+                        <option value="books" <%=query.category==='books' ? 'selected' : '' %>>Books</option>
+                        <option value="sports" <%=query.category==='sports' ? 'selected' : '' %>>Sports</option>
+                        <option value="pets" <%=query.category==='pets' ? 'selected' : '' %>>Pets</option>
+                        <option value="other" <%=query.category==='other' ? 'selected' : '' %>>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-input">
+                        <option value="">All Statuses</option>
+                        <option value="open" <%=query.status==='open' ? 'selected' : '' %>>Open</option>
+                        <option value="closed" <%=query.status==='closed' ? 'selected' : '' %>>Closed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">From Date</label>
+                    <input type="date" name="dateFrom" class="form-input" value="<%= query.dateFrom || '' %>">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">To Date</label>
+                    <input type="date" name="dateTo" class="form-input" value="<%= query.dateTo || '' %>">
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn--primary">Apply Filters</button>
+                <a href="/items?scope=<%= scopeVal %>" class="btn btn--outline">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results info -->
+    <p class="results-info">Showing <%= items.length %> of <%= totalCount %> items</p>
+
+    <!-- Items Grid -->
+    <% if (items.length> 0) { %>
+        <div class="items-grid">
+            <% items.forEach(function(item) { %>
+                <div class="item-card">
+                    <% if (item.image) { %>
+                        <div class="item-card-image">
+                            <img src="/uploads/<%= item.image %>" alt="<%= item.title %>" loading="lazy">
+                        </div>
+                        <% } else { %>
+                            <div class="item-card-image item-card-image--placeholder"><span>📦</span></div>
+                            <% } %>
+                                <div class="item-card-body">
+                                    <div class="item-card-badges">
+                                        <span class="badge badge--<%= item.type %>">
+                                            <%= item.type.toUpperCase() %>
+                                        </span>
+                                        <span class="badge badge--<%= item.status %>">
+                                            <%= item.status %>
+                                        </span>
+                                        <% if (item.institutionName || (item.createdBy && item.createdBy.institutionName)) { %>
+                                            <span class="badge badge--institution">
+                                                🏫 <%= item.institutionName || item.createdBy.institutionName %>
+                                            </span>
+                                        <% } %>
+                                    </div>
+                                    <h3 class="item-card-title"><a href="/items/<%= item._id %>">
+                                            <%= item.title %>
+                                        </a></h3>
+                                    <p class="item-card-category">
+                                        <%= item.category %>
+                                    </p>
+                                    <p class="item-card-desc">
+                                        <%= item.description ? item.description.substring(0, 100) + '...' : '' %>
+                                    </p>
+                                    <div class="item-card-footer">
+                                        <span class="item-card-author">By <%= item.createdBy ? item.createdBy.name : 'Unknown' %></span>
+                                        <span class="item-card-date">
+                                            <%= new Date(item.createdAt).toLocaleDateString() %>
+                                        </span>
+                                    </div>
+                                    <% if (item.matches && item.matches.length> 0) { %>
+                                        <a href="/items/<%= item._id %>/matches"
+                                            class="btn btn--accent btn--sm btn--block">🤖 <%= item.matches.length %> AI
+                                                Match(es)</a>
+                                        <% } %>
+                                </div>
+                </div>
+                <% }); %>
+        </div>
+        <% } else { %>
+            <div class="empty-state">
+                <p>No items found. Try adjusting your filters.</p>
+            </div>
+            <% } %>
+
+                <%- include('../partials/pagination') %>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const filterForm = document.querySelector('.filter-form');
+        if (!filterForm) return;
+
+        const gridContainer = document.querySelector('.items-grid') || document.querySelector('.empty-state');
+        const resultsInfo = document.querySelector('.results-info');
+        let debounceTimer = null;
+
+        function fetchLiveResults() {
+            const formData = new FormData(filterForm);
+            const params = new URLSearchParams(formData);
+            params.set('json', 'true');
+
+            fetch('/items?' + params.toString(), {
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                // Update results count text
+                if (resultsInfo) {
+                    resultsInfo.textContent = `Showing ${data.items.length} of ${data.totalCount} items`;
+                }
+
+                if (!gridContainer) return;
+
+                if (!data.items || data.items.length === 0) {
+                    gridContainer.outerHTML = '<div class="empty-state"><p>No items found matching your live search.</p></div>';
+                    return;
+                }
+
+                let html = '<div class="items-grid">';
+                data.items.forEach(item => {
+                    const imgHtml = item.image 
+                        ? `<div class="item-card-image"><img src="/uploads/${item.image}" alt="${item.title}" loading="lazy"></div>`
+                        : `<div class="item-card-image item-card-image--placeholder"><span>📦</span></div>`;
+                    
+                    const descText = item.description ? (item.description.length > 100 ? item.description.substring(0, 100) + '...' : item.description) : '';
+                    const createdByName = item.createdBy ? item.createdBy.name : 'Unknown';
+                    const createdDate = new Date(item.createdAt).toLocaleDateString();
+                    const matchesBtn = (item.matches && item.matches.length > 0)
+                        ? `<a href="/items/${item._id}/matches" class="btn btn--accent btn--sm btn--block">🤖 ${item.matches.length} AI Match(es)</a>`
+                        : '';
+
+                    html += `
+                        <div class="item-card">
+                            ${imgHtml}
+                            <div class="item-card-body">
+                                <div class="item-card-badges">
+                                    <span class="badge badge--${item.type}">${item.type.toUpperCase()}</span>
+                                    <span class="badge badge--${item.status}">${item.status}</span>
+                                </div>
+                                <h3 class="item-card-title"><a href="/items/${item._id}">${item.title}</a></h3>
+                                <p class="item-card-category">${item.category}</p>
+                                <p class="item-card-desc">${descText}</p>
+                                <div class="item-card-footer">
+                                    <span class="item-card-author">By ${createdByName}</span>
+                                    <span class="item-card-date">${createdDate}</span>
+                                </div>
+                                ${matchesBtn}
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+
+                gridContainer.outerHTML = html;
+            })
+            .catch(err => console.error('Live search error:', err));
+        }
+
+        // Add live event listeners to all filter inputs
+        filterForm.querySelectorAll('input, select').forEach(input => {
+            input.addEventListener('input', function () {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(fetchLiveResults, 250);
+            });
+            input.addEventListener('change', function () {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(fetchLiveResults, 100);
+            });
+        });
+    });
+</script>

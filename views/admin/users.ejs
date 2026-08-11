@@ -1,0 +1,69 @@
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Manage Users</h1>
+        <span class="results-info">
+            <%= totalCount %> total users
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Reports</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% users.forEach(function(user) { %>
+                    <tr class="<%= user.isDeleted ? 'row--deleted' : '' %>">
+                        <td><a href="/admin/users/<%= user._id %>">
+                                <%= user.name %>
+                            </a></td>
+                        <td>
+                            <%= user.email %>
+                        </td>
+                        <td><span class="badge badge--<%= user.role %>">
+                                <%= user.role %>
+                            </span></td>
+                        <td>
+                            <%= user.reportCount %>
+                        </td>
+                        <td>
+                            <% if (user.isDeleted) { %>
+                                <span class="badge badge--deleted">Deleted</span>
+                                <% } else { %>
+                                    <span class="badge badge--active">Active</span>
+                                    <% } %>
+                        </td>
+                        <td>
+                            <%= new Date(user.createdAt).toLocaleDateString() %>
+                        </td>
+                        <td class="actions-cell">
+                            <a href="/admin/users/<%= user._id %>" class="btn btn--outline btn--xs">View</a>
+                            <% if (user.isDeleted) { %>
+                                <form action="/admin/users/<%= user._id %>/restore" method="POST" class="inline-form">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn--success btn--xs">Restore</button>
+                                </form>
+                                <% } else { %>
+                                    <form action="/admin/users/<%= user._id %>/delete" method="POST" class="inline-form"
+                                        onsubmit="return confirm('Soft-delete this user?')">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="btn btn--danger btn--xs">Delete</button>
+                                    </form>
+                                    <% } %>
+                        </td>
+                    </tr>
+                    <% }); %>
+            </tbody>
+        </table>
+    </div>
+
+    <%- include('../partials/pagination') %>
+</div>

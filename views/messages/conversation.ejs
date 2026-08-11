@@ -1,0 +1,54 @@
+<div class="container">
+    <div class="chat-header">
+        <a href="/messages" class="btn btn--outline btn--sm">← Back to Inbox</a>
+        <div class="chat-header-info">
+            <h1 class="chat-title">Chat with <%= otherUser.name %>
+            </h1>
+            <span class="chat-item-ref">
+                Re: <a href="/items/<%= item._id %>">
+                    <%= item.title %>
+                </a>
+            </span>
+            <span class="chat-email">📧 <%= otherUser.email %></span>
+        </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <% if (messages.length===0) { %>
+            <div class="chat-empty">
+                <p>No messages yet. Start the conversation!</p>
+            </div>
+            <% } %>
+                <% messages.forEach(function(msg) { %>
+                    <% var isMine=msg.sender._id.toString()===currentUser._id.toString(); %>
+                        <div class="chat-bubble <%= isMine ? 'chat-bubble--sent' : 'chat-bubble--received' %>">
+                            <div class="chat-bubble-header">
+                                <span class="chat-bubble-name">
+                                    <%= msg.sender.name %>
+                                </span>
+                                <span class="chat-bubble-time">
+                                    <%= new Date(msg.createdAt).toLocaleString() %>
+                                </span>
+                            </div>
+                            <p class="chat-bubble-content">
+                                <%= msg.content %>
+                            </p>
+                        </div>
+                        <% }); %>
+    </div>
+
+    <div class="chat-input-area">
+        <form action="/messages/<%= item._id %>/<%= otherUser._id %>" method="POST" class="chat-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <textarea name="content" class="chat-input" placeholder="Type a message..." rows="2" required
+                maxlength="2000"></textarea>
+            <button type="submit" class="btn btn--primary chat-send-btn">Send ➤</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Auto-scroll to bottom of chat
+    var chatBox = document.getElementById('chatMessages');
+    if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+</script>

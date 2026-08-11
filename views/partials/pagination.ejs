@@ -1,0 +1,34 @@
+<% if (typeof totalPages !=='undefined' && totalPages> 1) { %>
+    <% var baseQuery=Object.assign({}, query); delete baseQuery.page; var qsParts=[];
+        Object.keys(baseQuery).forEach(function(key) { if (baseQuery[key]) { qsParts.push(encodeURIComponent(key) + '='
+        + encodeURIComponent(baseQuery[key])); } }); var baseQS=qsParts.length> 0 ? qsParts.join('&') + '&' : '';
+
+        var maxVisible = 5;
+        var startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+        var endPage = Math.min(totalPages, startPage + maxVisible - 1);
+        if (endPage - startPage < maxVisible - 1) { startPage=Math.max(1, endPage - maxVisible + 1); } %>
+            <nav class="pagination" aria-label="Pagination">
+                <% if (currentPage> 1) { %>
+                    <a href="?<%= baseQS %>page=1" class="pagination-link" title="First page">&laquo;</a>
+                    <a href="?<%= baseQS %>page=<%= currentPage - 1 %>" class="pagination-link"
+                        title="Previous page">&lsaquo;</a>
+                    <% } %>
+
+                        <% for (var p=startPage; p <=endPage; p++) { %>
+                            <a href="?<%= baseQS %>page=<%= p %>"
+                                class="pagination-link <%= p === currentPage ? 'pagination-link--active' : '' %>">
+                                <%= p %>
+                            </a>
+                            <% } %>
+
+                                <% if (currentPage < totalPages) { %>
+                                    <a href="?<%= baseQS %>page=<%= currentPage + 1 %>" class="pagination-link"
+                                        title="Next page">&rsaquo;</a>
+                                    <a href="?<%= baseQS %>page=<%= totalPages %>" class="pagination-link"
+                                        title="Last page">&raquo;</a>
+                                    <% } %>
+
+                                        <span class="pagination-info">Page <%= currentPage %> of <%= totalPages %>
+                                                    </span>
+            </nav>
+            <% } %>

@@ -1,0 +1,67 @@
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">My Reports</h1>
+        <a href="/items/create" class="btn btn--primary">+ Report Item</a>
+    </div>
+
+    <p class="results-info">You have <%= totalCount %> report(s)</p>
+
+    <% if (items.length> 0) { %>
+        <div class="items-grid">
+            <% items.forEach(function(item) { %>
+                <div class="item-card">
+                    <% if (item.image) { %>
+                        <div class="item-card-image">
+                            <img src="/uploads/<%= item.image %>" alt="<%= item.title %>" loading="lazy">
+                        </div>
+                        <% } else { %>
+                            <div class="item-card-image item-card-image--placeholder"><span>📦</span></div>
+                            <% } %>
+                                <div class="item-card-body">
+                                    <div class="item-card-badges">
+                                        <span class="badge badge--<%= item.type %>">
+                                            <%= item.type.toUpperCase() %>
+                                        </span>
+                                        <span class="badge badge--<%= item.status %>">
+                                            <%= item.status %>
+                                        </span>
+                                    </div>
+                                    <h3 class="item-card-title"><a href="/items/<%= item._id %>">
+                                            <%= item.title %>
+                                        </a></h3>
+                                    <p class="item-card-category">
+                                        <%= item.category %>
+                                    </p>
+                                    <p class="item-card-desc">
+                                        <%= item.description ? item.description.substring(0, 80) + '...' : '' %>
+                                    </p>
+                                    <div class="item-card-footer">
+                                        <span class="item-card-date">
+                                            <%= new Date(item.createdAt).toLocaleDateString() %>
+                                        </span>
+                                    </div>
+                                    <% if (item.matches && item.matches.length> 0) { %>
+                                        <a href="/items/<%= item._id %>/matches"
+                                            class="btn btn--accent btn--sm btn--block">🤖 <%= item.matches.length %>
+                                                Match(es)</a>
+                                        <% } %>
+                                            <form action="/items/<%= item._id %>/delete" method="POST"
+                                                class="inline-form" style="margin-top:0.5rem;"
+                                                onsubmit="return confirm('Delete this item?')">
+                                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <button type="submit"
+                                                    class="btn btn--danger btn--sm btn--block">Delete</button>
+                                            </form>
+                                </div>
+                </div>
+                <% }); %>
+        </div>
+        <% } else { %>
+            <div class="empty-state">
+                <p>You haven't reported any items yet.</p>
+                <a href="/items/create" class="btn btn--primary">Report Your First Item</a>
+            </div>
+            <% } %>
+
+                <%- include('../partials/pagination') %>
+</div>

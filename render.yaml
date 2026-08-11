@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: smart-lost-and-found
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MATCH_THRESHOLD
+        value: "0.3"
+      # Add your MongoDB Atlas connection string on the Render dashboard:
+      # MONGO_URI: mongodb+srv://<username>:<password>@cluster0.mongodb.net/lost-and-found?retryWrites=true&w=majority

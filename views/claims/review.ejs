@@ -1,0 +1,103 @@
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">📋 Review Claims</h1>
+        <a href="/claims" class="btn btn--outline btn--sm">← My Claims</a>
+    </div>
+
+    <% if (claims.length> 0) { %>
+        <div class="claims-list">
+            <% claims.forEach(function(claim) { %>
+                <div class="claim-card claim-card--<%= claim.status %>">
+                    <div class="claim-card-header">
+                        <div>
+                            <% if (claim.item) { %>
+                                <a href="/items/<%= claim.item._id %>" class="claim-item-title">
+                                    <%= claim.item.title %>
+                                </a>
+                                <div class="claim-badges">
+                                    <span class="badge badge--<%= claim.item.type %>">
+                                        <%= claim.item.type %>
+                                    </span>
+                                    <span class="badge badge--category">
+                                        <%= claim.item.category %>
+                                    </span>
+                                </div>
+                                <% } %>
+                        </div>
+                        <span class="claim-status claim-status--<%= claim.status %>">
+                            <%= claim.status==='pending' ? '⏳ Pending' : claim.status==='accepted' ? '✅ Accepted'
+                                : '❌ Rejected' %>
+                        </span>
+                    </div>
+
+                    <div class="claim-card-body">
+                        <div class="claim-claimant">
+                            <strong>Claimed by:</strong>
+                            <%= claim.claimant ? claim.claimant.name : 'Unknown' %>
+                                <% if (claim.claimant && claim.claimant.email) { %>
+                                    (<%= claim.claimant.email %>)
+                                        <% } %>
+                                            <% if (claim.claimant && claim.claimant.reputationPoints >= 50) { %>
+                                                <span class="badge" style="background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 9999px; margin-left: 0.3rem;" title="Trusted Good Samaritan">
+                                                    ✨ Verified Samaritan (<%= claim.claimant.reputationPoints %> pts)
+                                                </span>
+                                            <% } else if (claim.claimant && claim.claimant.reputationPoints) { %>
+                                                <span class="badge badge--category" style="margin-left:0.25rem">
+                                                    <%= claim.claimant.reputationPoints %> pts
+                                                </span>
+                                            <% } %>
+                        </div>
+
+                        <% if (claim.item && claim.item.verificationQuestion) { %>
+                            <p class="claim-question"><strong>Q:</strong>
+                                <%= claim.item.verificationQuestion %>
+                            </p>
+                            <% } %>
+                                <p class="claim-answer"><strong>A:</strong>
+                                    <%= claim.verificationAnswer %>
+                                </p>
+                                <% if (claim.item && claim.item.secretVerification) { %>
+                                    <div style="background: rgba(245, 158, 11, 0.12); border: 1px dashed #D97706; padding: 0.5rem 0.75rem; border-radius: var(--radius-md); margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-primary);">
+                                        🔒 <strong>Your Secret Note:</strong> <%= claim.item.secretVerification %>
+                                    </div>
+                                <% } %>
+                                <% if (claim.message) { %>
+                                    <p class="claim-message"><strong>Message:</strong>
+                                        <%= claim.message %>
+                                    </p>
+                                    <% } %>
+                    </div>
+
+                    <% if (claim.status==='pending' ) { %>
+                        <div class="claim-actions">
+                            <form action="/claims/<%= claim._id %>/accept" method="POST" class="inline-form">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <input type="text" name="reviewNote" placeholder="Note (optional)" class="form-input"
+                                    style="width:200px;display:inline-block;margin-right:0.5rem">
+                                <button type="submit" class="btn btn--success btn--sm"
+                                    onclick="return confirm('Accept this claim? The item will be marked as resolved.')">✅
+                                    Accept</button>
+                            </form>
+                            <form action="/claims/<%= claim._id %>/reject" method="POST" class="inline-form">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <input type="hidden" name="reviewNote" value="">
+                                <button type="submit" class="btn btn--danger btn--sm"
+                                    onclick="return confirm('Reject this claim?')">❌ Reject</button>
+                            </form>
+                        </div>
+                        <% } else if (claim.reviewNote) { %>
+                            <div class="claim-card-footer">
+                                <span><strong>Your note:</strong>
+                                    <%= claim.reviewNote %>
+                                </span>
+                            </div>
+                            <% } %>
+                </div>
+                <% }); %>
+        </div>
+        <% } else { %>
+            <div class="empty-state">
+                <p>No claims on your items yet.</p>
+            </div>
+            <% } %>
+</div>

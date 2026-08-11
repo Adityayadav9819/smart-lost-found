@@ -1,0 +1,96 @@
+<div class="container">
+    <a href="/admin/users" class="btn btn--outline btn--sm" style="margin-bottom: 1.5rem; display: inline-block;">← Back
+        to Users</a>
+
+    <div class="detail-card">
+        <h1 class="detail-title">
+            <%= user.name %>
+        </h1>
+
+        <div class="user-detail-grid">
+            <div class="detail-field">
+                <span class="detail-meta-label">Email</span>
+                <span class="detail-meta-value">
+                    <%= user.email %>
+                </span>
+            </div>
+            <div class="detail-field">
+                <span class="detail-meta-label">Role</span>
+                <span class="badge badge--<%= user.role %> badge--lg">
+                    <%= user.role.toUpperCase() %>
+                </span>
+            </div>
+            <div class="detail-field">
+                <span class="detail-meta-label">Status</span>
+                <span class="badge badge--<%= user.isDeleted ? 'deleted' : 'active' %> badge--lg">
+                    <%= user.isDeleted ? 'Deleted' : 'Active' %>
+                </span>
+            </div>
+            <div class="detail-field">
+                <span class="detail-meta-label">Created At</span>
+                <span class="detail-meta-value">
+                    <%= new Date(user.createdAt).toLocaleDateString('en-US', { year: 'numeric' , month: 'long' ,
+                        day: 'numeric' , hour: '2-digit' , minute: '2-digit' }) %>
+                </span>
+            </div>
+            <% if (user.deletedAt) { %>
+                <div class="detail-field">
+                    <span class="detail-meta-label">Deleted At</span>
+                    <span class="detail-meta-value">
+                        <%= new Date(user.deletedAt).toLocaleDateString('en-US', { year: 'numeric' , month: 'long' ,
+                            day: 'numeric' }) %>
+                    </span>
+                </div>
+                <% } %>
+                    <div class="detail-field">
+                        <span class="detail-meta-label">Total Reports</span>
+                        <span class="detail-meta-value stat-value">
+                            <%= reportCount %>
+                        </span>
+                    </div>
+        </div>
+
+        <!-- Recent Reports -->
+        <div class="section" style="margin-top: 2rem;">
+            <h2 class="section-title">Recent Reports</h2>
+            <% if (recentReports.length> 0) { %>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% recentReports.forEach(function(item) { %>
+                                <tr>
+                                    <td><a href="/items/<%= item._id %>">
+                                            <%= item.title %>
+                                        </a></td>
+                                    <td><span class="badge badge--<%= item.type %>">
+                                            <%= item.type %>
+                                        </span></td>
+                                    <td>
+                                        <%= item.category %>
+                                    </td>
+                                    <td><span class="badge badge--<%= item.status %>">
+                                            <%= item.status %>
+                                        </span></td>
+                                    <td>
+                                        <%= new Date(item.createdAt).toLocaleDateString() %>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+                <% } else { %>
+                    <p class="text-muted">No reports.</p>
+                    <% } %>
+        </div>
+    </div>
+</div>

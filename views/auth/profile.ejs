@@ -1,0 +1,125 @@
+<div class="container" style="max-width: 800px;">
+    <h1 class="page-title">My Profile</h1>
+
+    <div class="profile-card"
+        style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
+            <div
+                style="width: 100px; height: 100px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold;">
+                <%= user.name.charAt(0).toUpperCase() %>
+            </div>
+
+            <div style="flex: 1;">
+                <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <%= user.name %>
+                    <% if ((user.reputationPoints || 0) >= 50) { %>
+                        <span class="badge" style="background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 9999px; font-weight: 700;">
+                            ✨ Verified Samaritan
+                        </span>
+                    <% } %>
+                </h2>
+                <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">📧 <%= user.email %></p>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+                    <span class="badge"
+                        style="font-size: 1rem; padding: 0.5rem 1rem; border: 1px solid var(--accent); background-color: var(--accent-light); color: var(--accent); font-weight: 700;">
+                        ⭐ Reputation: <%= user.reputationPoints || 0 %> pts
+                    </span>
+                    <span class="badge"
+                        style="font-size: 1rem; padding: 0.5rem 1rem; background-color: var(--bg-hover); font-weight: 600;">
+                        <%= userBadge ? userBadge.emoji + ' ' + userBadge.label : '🌱 Newcomer' %>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- XP Progress Bar -->
+        <div style="margin-top: 2rem; background: var(--bg-tertiary); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary);">
+                    Level Progress to <%= nextBadge.emoji %> <%= nextBadge.label %>
+                </span>
+                <span style="font-size: 0.85rem; font-weight: 800; color: var(--primary);">
+                    <%= xpProgressPercent %>% (<%= user.reputationPoints || 0 %> / <%= nextBadge.minPoints %> pts)
+                </span>
+            </div>
+            <div style="width: 100%; height: 12px; background: var(--border); border-radius: 9999px; overflow: hidden;">
+                <div style="width: <%= xpProgressPercent %>%; height: 100%; background: linear-gradient(90deg, #6366F1, #8B5CF6); border-radius: 9999px; transition: width 0.5s ease;"></div>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+            <div>
+                <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Earned Badges</h3>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <% if (user.badges && user.badges.length > 0) { %>
+                        <% user.badges.forEach(badge => {
+                            let display = 'Badge';
+                            if(badge === 'newcomer') display = '🌱 Newcomer';
+                            if(badge === 'helper') display = '🤝 Helper';
+                            if(badge === 'star_finder') display = '⭐ Star Finder';
+                            if(badge === 'campus_hero') display = '🦸 Campus Hero';
+                            %>
+                            <span class="badge badge--outline" style="padding: 0.4rem 0.75rem;">
+                                <%= display %>
+                            </span>
+                        <% }) %>
+                    <% } else { %>
+                        <p class="text-muted">No badges earned yet. Start reporting items!</p>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Reputation Action Guide -->
+            <div>
+                <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">How to Earn Points</h3>
+                <ul style="list-style: none; padding: 0; font-size: 0.85rem; line-height: 1.8; color: var(--text-secondary);">
+                    <li>➕ <strong>+10 pts:</strong> Reporting a lost/found item</li>
+                    <li>🎉 <strong>+25 pts:</strong> Successfully returning a found item</li>
+                    <li>✅ <strong>+15 pts:</strong> Claim accepted by owner</li>
+                    <li>💬 <strong>+5 pts:</strong> Sending first helpful message</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <h2 style="margin-bottom: 1rem;">Recent Activity</h2>
+    <div class="items-grid">
+        <% if (items && items.length> 0) { %>
+            <% items.forEach(item=> { %>
+                <a href="/items/<%= item._id %>" class="item-card" style="text-decoration: none; color: inherit;">
+                    <div class="item-card-image">
+                        <% if (item.image) { %>
+                            <img src="/uploads/<%= item.image %>" alt="<%= item.title %>" loading="lazy">
+                            <% } else { %>
+                                <div class="item-card-placeholder">📦</div>
+                                <% } %>
+                                    <span class="item-card-type <%= item.type %>">
+                                        <%= item.type.toUpperCase() %>
+                                    </span>
+                    </div>
+                    <div class="item-card-content">
+                        <div class="item-card-header">
+                            <h3 class="item-card-title">
+                                <%= item.title %>
+                            </h3>
+                            <span class="badge badge--<%= item.status %>">
+                                <%= item.status %>
+                            </span>
+                        </div>
+                        <p class="item-card-desc" style="font-size: 0.9rem; color: var(--text-secondary);">
+                            <%= item.category %>
+                        </p>
+                        <p class="text-muted" style="font-size: 0.8rem; margin-top: 0.5rem;">
+                            <%= new Date(item.createdAt).toLocaleDateString() %>
+                        </p>
+                    </div>
+                </a>
+                <% }) %>
+                    <% } else { %>
+                        <div class="empty-state"
+                            style="grid-column: 1 / -1; padding: 2rem; text-align: center; border: 1px dashed var(--border); border-radius: var(--radius-md);">
+                            <p>You haven't reported any items recently.</p>
+                        </div>
+                        <% } %>
+    </div>
+</div>

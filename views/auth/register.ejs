@@ -1,0 +1,147 @@
+<div class="auth-page">
+    <div class="auth-card auth-card--wide">
+        <div class="auth-header">
+            <h1 class="auth-title">Create Account</h1>
+            <p class="auth-subtitle">Select account type to report lost or found items</p>
+        </div>
+
+        <form action="/auth/register" method="POST" class="auth-form" id="registerForm" onsubmit="return validateRegistrationForm(event)">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <!-- Account Type Selector Tabs (Inside Form for Native Post Submission) -->
+            <div class="account-type-tabs">
+                <label class="account-type-card active" id="typeCardIndividual" onclick="switchAccountType('individual')">
+                    <input type="radio" name="userType" id="radioIndividual" value="individual" checked>
+                    <div class="account-type-icon">👤</div>
+                    <div class="account-type-info">
+                        <span class="account-type-title">Individual</span>
+                        <span class="account-type-desc">General Public & Local Community</span>
+                    </div>
+                </label>
+
+                <label class="account-type-card" id="typeCardInstitutional" onclick="switchAccountType('institutional')">
+                    <input type="radio" name="userType" id="radioInstitutional" value="institutional">
+                    <div class="account-type-icon">🏫</div>
+                    <div class="account-type-info">
+                        <span class="account-type-title">Institution Member</span>
+                        <span class="account-type-desc">College / University Students & Staff</span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label for="name" class="form-label">Full Name</label>
+                <input type="text" id="name" name="name" class="form-input" placeholder="Enter your full name" required
+                    minlength="2" maxlength="100" autocomplete="name">
+            </div>
+
+            <!-- Institutional Options (hidden by default) -->
+            <div id="institutionalSection" class="institutional-section" style="display: none;">
+                <div class="form-group">
+                    <label for="institutionName" class="form-label">Select Institution</label>
+                    <select id="institutionName" name="institutionName" class="form-input" onchange="toggleCustomInstitution(this.value)">
+                        <option value="VES College of Arts, Science & Commerce (Autonomous)">VES College of Arts, Science & Commerce (Autonomous)</option>
+                        <option value="VES Institute of Technology (VESIT)">VES Institute of Technology (VESIT)</option>
+                        <option value="Vivekanand Education Society (VES Group)">Vivekanand Education Society (VES Group)</option>
+                        <option value="University of Mumbai">University of Mumbai</option>
+                        <option value="Other Institution">Other Institution (Specify below)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="customInstGroup" style="display: none; margin-top: 0.75rem;">
+                    <label for="customInstitutionName" class="form-label">Institution Name</label>
+                    <input type="text" id="customInstitutionName" name="customInstitutionName" class="form-input" placeholder="Enter your college / university name">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label" id="emailLabel">Email Address</label>
+                <input type="email" id="email" name="email" class="form-input" placeholder="Enter your email address" required
+                    autocomplete="email">
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-input"
+                    placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" class="form-input"
+                    placeholder="Repeat your password" required minlength="6" autocomplete="new-password">
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--block">Create Account</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="/auth/login" class="auth-link">Sign in</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchAccountType(type) {
+        const radioInd = document.getElementById('radioIndividual');
+        const radioInst = document.getElementById('radioInstitutional');
+        const instSection = document.getElementById('institutionalSection');
+        const emailLabel = document.getElementById('emailLabel');
+        const emailInput = document.getElementById('email');
+        const cardIndividual = document.getElementById('typeCardIndividual');
+        const cardInstitutional = document.getElementById('typeCardInstitutional');
+        
+        if (type === 'institutional') {
+            radioInst.checked = true;
+            cardIndividual.classList.remove('active');
+            cardInstitutional.classList.add('active');
+            instSection.style.display = 'block';
+            emailLabel.innerText = 'Institutional Email Address';
+            emailInput.placeholder = 'Enter your official institutional email (e.g. @ves.ac.in)';
+        } else {
+            radioInd.checked = true;
+            cardInstitutional.classList.remove('active');
+            cardIndividual.classList.add('active');
+            instSection.style.display = 'none';
+            emailLabel.innerText = 'Email Address';
+            emailInput.placeholder = 'Enter your email address';
+        }
+    }
+
+    function toggleCustomInstitution(value) {
+        const customInstGroup = document.getElementById('customInstGroup');
+        const customInstInput = document.getElementById('customInstitutionName');
+        if (value === 'Other Institution') {
+            customInstGroup.style.display = 'block';
+            customInstInput.required = true;
+        } else {
+            customInstGroup.style.display = 'none';
+            customInstInput.required = false;
+        }
+    }
+
+    function validateRegistrationForm(e) {
+        const isInstitutional = document.getElementById('radioInstitutional').checked;
+        const email = document.getElementById('email').value.trim().toLowerCase();
+        const instName = document.getElementById('institutionName').value;
+
+        if (isInstitutional) {
+            const personalDomains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'aol.com', 'rediffmail.com'];
+            const domain = email.split('@')[1];
+            
+            if (personalDomains.includes(domain)) {
+                alert('🚫 Registration Blocked: Personal email accounts (@' + domain + ') are not allowed for Institutional registration. Please use your official college/institution email address.');
+                return false;
+            }
+
+            if (instName === 'VES College of Arts, Science & Commerce (Autonomous)') {
+                const vesRegex = /^[a-zA-Z0-9._%+-]+\.[a-zA-Z0-9._%+-]+\.\d{7}@ves\.ac\.in$/i;
+                if (!email.endsWith('@ves.ac.in') || !vesRegex.test(email)) {
+                    alert('🚫 Registration Blocked: You selected "VES College of Arts, Science & Commerce (Autonomous)". You must use an official VES College email address following your student ID format (e.g. name.surname.7digitID@ves.ac.in).');
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+</script>

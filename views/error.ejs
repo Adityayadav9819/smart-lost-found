@@ -1,0 +1,17 @@
+<div class="error-page"
+    style="display: flex; align-items: center; justify-content: center; min-height: 60vh; text-align: center;">
+    <div class="error-card"
+        style="background: var(--surface); padding: 3rem; border-radius: var(--radius-lg); border: 1px solid var(--border); max-width: 500px; width: 100%; box-shadow: var(--shadow-md);">
+        <h1 class="error-code"
+            style="font-size: 6rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; line-height: 1;">
+            <%= statusCode %>
+        </h1>
+        <p class="error-message" style="font-size: 1.25rem; color: var(--text-secondary); margin-bottom: 2rem;">
+            <%= message %>
+        </p>
+        <div class="error-actions" style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="/" class="btn btn--primary">Go Home</a>
+            <a href="javascript:history.back()" class="btn btn--outline">Go Back</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,271 @@
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Report a Lost or Found Item</h1>
+        <a href="/items" class="btn btn--outline">← Back to Items</a>
+    </div>
+
+    <div class="form-card">
+        <form action="/items?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" class="item-form">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="type" class="form-label">Type *</label>
+                    <select id="type" name="type" class="form-input" required>
+                        <option value="" disabled selected>Select type</option>
+                        <option value="lost">Lost Item</option>
+                        <option value="found">Found Item</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="category" class="form-label">Category *</label>
+                    <select id="category" name="category" class="form-input" required>
+                        <option value="" disabled selected>Select category</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="clothing">Clothing</option>
+                        <option value="documents">Documents</option>
+                        <option value="keys">Keys</option>
+                        <option value="bags">Bags</option>
+                        <option value="accessories">Accessories</option>
+                        <option value="books">Books</option>
+                        <option value="sports">Sports</option>
+                        <option value="pets">Pets</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="title" class="form-label">Title *</label>
+                <input type="text" id="title" name="title" class="form-input" placeholder="Brief title for your item"
+                    required minlength="3" maxlength="150">
+            </div>
+
+            <div class="form-group">
+                <label for="description" class="form-label">Description *</label>
+                <textarea id="description" name="description" class="form-input form-textarea"
+                    placeholder="Detailed description including color, brand, location, time, distinguishing marks..."
+                    required minlength="10" maxlength="2000" rows="5"></textarea>
+                <small class="form-hint">Be as detailed as possible for better AI matching</small>
+            </div>
+
+            <div class="form-group">
+                <label for="verificationQuestion" class="form-label">Verification Question (optional)</label>
+                <input type="text" id="verificationQuestion" name="verificationQuestion" class="form-input"
+                    placeholder="e.g., What sticker is on the back? What is the lock screen wallpaper?" maxlength="500">
+                <small class="form-hint">Ask a question only the true owner/finder can answer — used in claims</small>
+            </div>
+
+            <div class="form-group">
+                <label for="secretVerification" class="form-label">🔒 Secret Verification Note (optional & private)</label>
+                <input type="text" id="secretVerification" name="secretVerification" class="form-input"
+                    placeholder="e.g. Serial # Ending in 8841, Wallpaper is blue mountain, Engraved initials 'AY'" maxlength="500">
+                <small class="form-hint" style="color: var(--primary); font-weight: 500;">🔒 Private to you & Admins — Claimants will be prompted for proof to match this secret.</small>
+            </div>
+
+            <!-- Location -->
+            <div class="form-group">
+                <label class="form-label">📍 Location of Item (optional)</label>
+                
+                <div class="location-box" style="background: var(--bg-surface); border: 1px solid var(--border); padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 0.5rem;">
+                    <!-- Manual Custom Location Input -->
+                    <div style="margin-bottom: 1rem;">
+                        <label for="locationName" class="form-label" style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">
+                            ✏️ Manual Location (Type any custom place of your choice)
+                        </label>
+                        <input type="text" id="locationName" name="locationName" class="form-input"
+                            placeholder="e.g., Library 2nd Floor, Cafeteria Table 5, Gate 3, Science Block, Canteen..."
+                            maxlength="200">
+                        <small class="form-hint">Enter any custom building, room, street address, or descriptive location of your choice.</small>
+                    </div>
+
+                    <!-- Buttons: Interactive Map Toggle + GPS Auto-Detect -->
+                    <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                        <button type="button" id="toggleMapPicker" class="btn btn--outline btn--sm" style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                            🗺️ Pick on Interactive Map
+                        </button>
+                        <button type="button" id="detectLocation" class="btn btn--outline btn--sm" style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                            🎯 Detect My GPS Location
+                        </button>
+                    </div>
+
+                    <input type="hidden" id="locationLat" name="locationLat" value="0">
+                    <input type="hidden" id="locationLng" name="locationLng" value="0">
+
+                    <!-- Interactive Map Container -->
+                    <div id="locationMap"
+                        style="height: 280px; border-radius: var(--radius-md); margin-top: 1rem; border: 1px solid var(--border); display: none;">
+                    </div>
+                    <div id="selectedCoordsText" style="margin-top: 0.5rem; font-size: 0.825rem; color: var(--success); font-weight: 500; display: none;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="image" class="form-label">Image (optional)</label>
+                <div class="file-upload">
+                    <input type="file" id="image" name="image" class="file-upload-input"
+                        accept="image/jpeg,image/png,image/gif,image/webp">
+                    <div class="file-upload-label">
+                        <span class="file-upload-icon">📷</span>
+                        <span class="file-upload-text">Click or drag to upload an image</span>
+                        <small>Max 5MB — JPEG, PNG, GIF, WebP</small>
+                    </div>
+                </div>
+                <small class="form-hint" style="color: var(--primary); font-weight: 500; margin-top: 0.5rem; display: block;">
+                    🛡️ <strong>AI Privacy Shield Enabled:</strong> Photos containing human faces will be automatically detected and blocked. Please upload a photo of the item only.
+                </small>
+                <div id="faceAlert" style="display: none; background: rgba(239, 68, 68, 0.12); border: 1px solid var(--danger); color: var(--danger); padding: 0.85rem 1rem; border-radius: var(--radius-md); margin-top: 0.75rem; font-size: 0.88rem; font-weight: 600;">
+                    🚫 <strong>Human Face Detected!</strong> For privacy and safety reasons, photos containing human faces cannot be uploaded. Please select an image of the item only.
+                </div>
+                <div id="faceScanning" style="display: none; color: var(--info); font-size: 0.85rem; font-weight: 500; margin-top: 0.5rem;">
+                    🔍 <strong>AI Privacy Shield:</strong> Scanning image for human faces...
+                </div>
+                <div id="imagePreview" class="image-preview"></div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn--primary btn--lg btn--block">Submit Report</button>
+        </form>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.js"></script>
+
+<script>
+    // Location picker (Manual, Map, and GPS Detect)
+    var mapEl = document.getElementById('locationMap');
+    var latInput = document.getElementById('locationLat');
+    var lngInput = document.getElementById('locationLng');
+    var detectBtn = document.getElementById('detectLocation');
+    var toggleMapBtn = document.getElementById('toggleMapPicker');
+    var selectedCoordsText = document.getElementById('selectedCoordsText');
+    var marker = null;
+    var map = null;
+
+    function initMap(lat, lng) {
+        mapEl.style.display = 'block';
+        if (!map) {
+            map = L.map('locationMap').setView([lat, lng], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap', maxZoom: 19
+            }).addTo(map);
+            map.on('click', function (e) {
+                setMarker(e.latlng.lat, e.latlng.lng);
+            });
+            setTimeout(function() { map.invalidateSize(); }, 200);
+        } else {
+            map.setView([lat, lng], 15);
+        }
+        setMarker(lat, lng);
+    }
+
+    function setMarker(lat, lng) {
+        latInput.value = lat;
+        lngInput.value = lng;
+        if (marker) map.removeLayer(marker);
+        marker = L.marker([lat, lng]).addTo(map);
+        selectedCoordsText.style.display = 'block';
+        selectedCoordsText.textContent = '📍 Custom Map Point Set: Lat ' + lat.toFixed(5) + ', Lng ' + lng.toFixed(5);
+    }
+
+    toggleMapBtn.addEventListener('click', function () {
+        if (mapEl.style.display === 'none' || !mapEl.style.display) {
+            var currentLat = parseFloat(latInput.value) || 20.5937;
+            var currentLng = parseFloat(lngInput.value) || 78.9629;
+            initMap(currentLat, currentLng);
+            toggleMapBtn.textContent = '🗺️ Hide Map';
+        } else {
+            mapEl.style.display = 'none';
+            toggleMapBtn.textContent = '🗺️ Pick on Interactive Map';
+        }
+    });
+
+    detectBtn.addEventListener('click', function () {
+        if (navigator.geolocation) {
+            detectBtn.textContent = '⏳ Detecting...';
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                initMap(pos.coords.latitude, pos.coords.longitude);
+                detectBtn.textContent = '✅ Location Detected';
+            }, function () {
+                detectBtn.textContent = '❌ Detection Failed';
+                initMap(20.5937, 78.9629);
+            });
+        } else {
+            initMap(20.5937, 78.9629);
+        }
+    });
+
+    // Client-Side AI Face Recognition Protection & Preview
+    var imageInput = document.getElementById('image');
+    var faceAlert = document.getElementById('faceAlert');
+    var faceScanning = document.getElementById('faceScanning');
+    var imagePreview = document.getElementById('imagePreview');
+    var submitBtn = document.getElementById('submitBtn');
+    var faceModelPromise = null;
+
+    function getBrowserFaceModel() {
+        if (!faceModelPromise && typeof blazeface !== 'undefined') {
+            faceModelPromise = blazeface.load();
+        }
+        return faceModelPromise;
+    }
+
+    if (imageInput) {
+        imageInput.addEventListener('change', async function () {
+            faceAlert.style.display = 'none';
+            imagePreview.innerHTML = '';
+
+            if (!imageInput.files || !imageInput.files[0]) return;
+
+            var file = imageInput.files[0];
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image file size must be smaller than 5MB.');
+                imageInput.value = '';
+                return;
+            }
+
+            var uploadText = document.querySelector('.file-upload-text');
+            if (uploadText) {
+                uploadText.textContent = file.name;
+            }
+
+            faceScanning.style.display = 'block';
+
+            var img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.alt = 'Preview';
+
+            img.onload = async function () {
+                try {
+                    var modelPromise = getBrowserFaceModel();
+                    if (modelPromise) {
+                        var model = await modelPromise;
+                        var predictions = await model.estimateFaces(img, false);
+
+                        faceScanning.style.display = 'none';
+
+                        if (predictions && predictions.length > 0) {
+                            // Face detected! Block file
+                            faceAlert.style.display = 'block';
+                            imageInput.value = '';
+                            imagePreview.innerHTML = '';
+                            if (uploadText) uploadText.textContent = 'Click or drag to upload an image';
+                            URL.revokeObjectURL(img.src);
+                            return;
+                        }
+                    } else {
+                        faceScanning.style.display = 'none';
+                    }
+                    imagePreview.appendChild(img);
+                } catch (err) {
+                    faceScanning.style.display = 'none';
+                    imagePreview.appendChild(img);
+                }
+            };
+        });
+    }
+</script>

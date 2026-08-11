@@ -1,0 +1,79 @@
+<div class="container">
+    <a href="/items/<%= item._id %>" class="btn btn--outline btn--sm"
+        style="margin-bottom: 1.5rem; display: inline-block;">← Back to Item</a>
+
+    <div class="page-header">
+        <h1 class="page-title">AI Matches for "<%= item.title %>"</h1>
+    </div>
+
+    <div class="match-source">
+        <div class="match-source-card">
+            <h3>Your Item</h3>
+            <div class="match-source-badges">
+                <span class="badge badge--<%= item.type %>">
+                    <%= item.type.toUpperCase() %>
+                </span>
+                <span class="badge badge--category">
+                    <%= item.category %>
+                </span>
+            </div>
+            <p>
+                <%= item.title %>
+            </p>
+        </div>
+    </div>
+
+    <% if (matches.length> 0) { %>
+        <div class="matches-list">
+            <% matches.forEach(function(match, index) { %>
+                <% var m=match.itemId; %>
+                    <% if (m) { %>
+                        <% var scorePercent=Math.round(match.score * 100); %>
+                            <% var scoreClass=scorePercent>= 70 ? 'high' : scorePercent >= 40 ? 'medium' : 'low'; %>
+                                <div class="match-card">
+                                    <div class="match-rank">#<%= index + 1 %>
+                                    </div>
+                                    <div class="match-score-ring match-score--<%= scoreClass %>">
+                                        <span class="match-score-value">
+                                            <%= scorePercent %>%
+                                        </span>
+                                        <span class="match-score-label">match</span>
+                                    </div>
+                                    <div class="match-info">
+                                        <div class="match-badges">
+                                            <span class="badge badge--<%= m.type %>">
+                                                <%= m.type.toUpperCase() %>
+                                            </span>
+                                            <span class="badge badge--<%= m.status %>">
+                                                <%= m.status %>
+                                            </span>
+                                            <span class="badge badge--category">
+                                                <%= m.category %>
+                                            </span>
+                                        </div>
+                                        <h3 class="match-title"><a href="/items/<%= m._id %>">
+                                                <%= m.title %>
+                                            </a></h3>
+                                        <% if (m.createdBy) { %>
+                                            <p class="match-author">Reported by <%= m.createdBy.name %>
+                                            </p>
+                                            <a href="/messages/<%= m._id %>/<%= m.createdBy._id %>"
+                                                class="btn btn--primary btn--sm">💬 Contact</a>
+                                            <% } %>
+                                    </div>
+                                    <% if (m.image) { %>
+                                        <div class="match-image">
+                                            <img src="/uploads/<%= m.image %>" alt="<%= m.title %>" loading="lazy">
+                                        </div>
+                                        <% } %>
+                                </div>
+                                <% } %>
+                                    <% }); %>
+        </div>
+        <% } else { %>
+            <div class="empty-state">
+                <p>No AI matches found for this item yet. Matches are generated automatically when new items are
+                    reported.</p>
+            </div>
+            <% } %>
+</div>

@@ -1,0 +1,66 @@
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">📍 Items Map</h1>
+        <a href="/items" class="btn btn--outline btn--sm">← Back to Items</a>
+    </div>
+
+    <div class="map-container">
+        <div id="itemsMap" style="height: 550px; border-radius: var(--radius-lg); border: 1px solid var(--border);">
+        </div>
+    </div>
+
+    <div class="map-legend"
+        style="margin-top:1rem; display:flex; gap:1rem; font-size:0.85rem; color:var(--text-secondary)">
+        <span>🔴 Lost Items</span>
+        <span>🟢 Found Items</span>
+        <span>🟡 Claimed</span>
+        <span>✅ Resolved</span>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    var items = <%- JSON.stringify(items) %>;
+
+    var map = L.map('itemsMap').setView([20.5937, 78.9629], 5); // India center
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+    }).addTo(map);
+
+    var bounds = [];
+
+    items.forEach(function (item) {
+        if (item.location && item.location.coordinates &&
+            item.location.coordinates[0] !== 0 && item.location.coordinates[1] !== 0) {
+            var lat = item.location.coordinates[1];
+            var lng = item.location.coordinates[0];
+
+            var color = item.type === 'lost' ? '#ef4444' : '#10b981';
+            if (item.status === 'claimed') color = '#f59e0b';
+            if (item.status === 'resolved') color = '#6366f1';
+
+            var icon = L.divIcon({
+                className: 'map-marker',
+                html: '<div style="background:' + color + ';width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,0.3)"></div>',
+                iconSize: [16, 16],
+                iconAnchor: [8, 8]
+            });
+
+            var marker = L.marker([lat, lng], { icon: icon }).addTo(map);
+            marker.bindPopup(
+                '<strong>' + item.title + '</strong><br>' +
+                '<span style="text-transform:uppercase;font-size:0.8em">' + item.type + '</span> · ' + item.category + '<br>' +
+                (item.location.name ? '📍 ' + item.location.name + '<br>' : '') +
+                '<a href="/items/' + item._id + '">View Details →</a>'
+            );
+            bounds.push([lat, lng]);
+        }
+    });
+
+    if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [30, 30] });
+    }
+</script>

@@ -1,0 +1,76 @@
+<div class="auth-page">
+    <div class="auth-card auth-card--wide">
+        <div class="auth-header">
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Select your login portal to continue</p>
+        </div>
+
+        <form action="/auth/login" method="POST" class="auth-form" id="loginForm">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <!-- Login Tabs Inside Form -->
+            <div class="account-type-tabs">
+                <label class="account-type-card active" id="loginCardIndividual" onclick="switchLoginType('individual')">
+                    <input type="radio" name="loginType" id="loginRadioIndividual" value="individual" checked>
+                    <div class="account-type-icon">👤</div>
+                    <div class="account-type-info">
+                        <span class="account-type-title">Individual Sign In</span>
+                        <span class="account-type-desc">Personal / General Account</span>
+                    </div>
+                </label>
+
+                <label class="account-type-card" id="loginCardInstitutional" onclick="switchLoginType('institutional')">
+                    <input type="radio" name="loginType" id="loginRadioInstitutional" value="institutional">
+                    <div class="account-type-icon">🏫</div>
+                    <div class="account-type-info">
+                        <span class="account-type-title">Institution Sign In</span>
+                        <span class="account-type-desc">Student / Campus Portal</span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label" id="loginEmailLabel">Email Address</label>
+                <input type="email" id="email" name="email" class="form-input" placeholder="Enter your email address" required
+                    autocomplete="email">
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-input"
+                    placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--block">Sign In</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="/auth/register" class="auth-link">Create one</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchLoginType(type) {
+        const radioInd = document.getElementById('loginRadioIndividual');
+        const radioInst = document.getElementById('loginRadioInstitutional');
+        const loginEmailLabel = document.getElementById('loginEmailLabel');
+        const emailInput = document.getElementById('email');
+        const cardIndividual = document.getElementById('loginCardIndividual');
+        const cardInstitutional = document.getElementById('loginCardInstitutional');
+
+        if (type === 'institutional') {
+            radioInst.checked = true;
+            cardIndividual.classList.remove('active');
+            cardInstitutional.classList.add('active');
+            loginEmailLabel.innerText = 'Institutional Email Address';
+            emailInput.placeholder = 'Enter your official institutional email (e.g. @ves.ac.in)';
+        } else {
+            radioInd.checked = true;
+            cardInstitutional.classList.remove('active');
+            cardIndividual.classList.add('active');
+            loginEmailLabel.innerText = 'Email Address';
+            emailInput.placeholder = 'Enter your email address';
+        }
+    }
+</script>

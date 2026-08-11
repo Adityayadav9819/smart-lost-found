@@ -1,0 +1,49 @@
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">💬 Messages</h1>
+    </div>
+
+    <% if (conversations.length> 0) { %>
+        <div class="inbox-list">
+            <% conversations.forEach(function(conv) { %>
+                <a href="/messages/<%= conv.item._id %>/<%= conv.otherUser._id %>"
+                    class="inbox-card <%= conv.unreadCount > 0 ? 'inbox-card--unread' : '' %>">
+                    <div class="inbox-card-left">
+                        <div class="inbox-avatar">
+                            <%= conv.otherUser.name.charAt(0).toUpperCase() %>
+                        </div>
+                        <div class="inbox-info">
+                            <div class="inbox-header-row">
+                                <span class="inbox-user-name">
+                                    <%= conv.otherUser.name %>
+                                </span>
+                                <% if (conv.unreadCount> 0) { %>
+                                    <span class="inbox-unread-badge">
+                                        <%= conv.unreadCount %>
+                                    </span>
+                                    <% } %>
+                            </div>
+                            <span class="inbox-item-ref">
+                                <span class="badge badge--<%= conv.item.type %> badge--xs">
+                                    <%= conv.item.type %>
+                                </span>
+                                <%= conv.item.title %>
+                            </span>
+                            <p class="inbox-preview">
+                                <%= conv.lastMessage.content.substring(0, 80) %>
+                                    <%= conv.lastMessage.content.length> 80 ? '...' : '' %>
+                            </p>
+                        </div>
+                    </div>
+                    <span class="inbox-time">
+                        <%= new Date(conv.lastMessage.createdAt).toLocaleDateString() %>
+                    </span>
+                </a>
+                <% }); %>
+        </div>
+        <% } else { %>
+            <div class="empty-state">
+                <p>No messages yet. Start a conversation from an item's detail page!</p>
+            </div>
+            <% } %>
+</div>

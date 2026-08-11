@@ -1,0 +1,122 @@
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="/" class="nav-brand">
+            <span class="nav-logo">🔍</span>
+            <span class="nav-title">Lost & Found</span>
+        </a>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="nav-menu" id="navMenu">
+            <div class="nav-links">
+                <a href="/about" class="nav-link">About</a>
+                <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                    <a href="/items" class="nav-link">All Items</a>
+                    <a href="/items/my-reports" class="nav-link">My Reports</a>
+                    <a href="/claims" class="nav-link">
+                        ✋ Claims
+                        <% if (pendingClaimCount> 0) { %>
+                            <span class="nav-badge">
+                                <%= pendingClaimCount %>
+                            </span>
+                            <% } %>
+                    </a>
+                    <a href="/messages" class="nav-link">
+                        💬 Messages
+                        <% if (unreadMessageCount> 0) { %>
+                            <span class="nav-badge">
+                                <%= unreadMessageCount %>
+                            </span>
+                            <% } %>
+                    </a>
+                    <a href="/leaderboard" class="nav-link">🏆 Leaderboard</a>
+                    <button type="button" id="openQrScannerBtn" class="nav-link" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.25rem;">
+                        📷 Scan QR
+                    </button>
+                    <% if (currentUser.role==='admin' ) { %>
+                        <a href="/admin/dashboard" class="nav-link nav-link--admin">Dashboard</a>
+                        <a href="/admin/analytics" class="nav-link nav-link--admin">📊 Analytics</a>
+                        <% } %>
+                            <% } %>
+            </div>
+
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle dark/light mode">
+                    <span class="theme-icon theme-icon--light">☀️</span>
+                    <span class="theme-icon theme-icon--dark">🌙</span>
+                </button>
+
+                <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                    <!-- Notification Bell Dropdown -->
+                    <div class="notif-dropdown" style="position: relative;">
+                        <button class="notif-btn" id="notifBtn" aria-label="Notifications" title="Notifications"
+                            style="background: transparent; border: none; font-size: 1.2rem; cursor: pointer; padding: 0.4rem; display: flex; align-items: center; position: relative;">
+                            🔔
+                            <% if (unreadNotificationCount > 0) { %>
+                                <span class="nav-badge" id="notifBadge" style="position: absolute; top: -2px; right: -2px; background: var(--danger); color: #fff; border-radius: 9999px; font-size: 0.65rem; padding: 0.1rem 0.35rem; font-weight: 800;">
+                                    <%= unreadNotificationCount %>
+                                </span>
+                            <% } %>
+                        </button>
+                        <div class="notif-menu" id="notifMenu" style="display: none; position: absolute; right: 0; top: 45px; width: 310px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); z-index: 1100; overflow: hidden;">
+                            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--bg-tertiary);">
+                                <strong style="font-size: 0.85rem;">Notifications</strong>
+                                <% if (unreadNotificationCount > 0) { %>
+                                    <button id="markReadBtn" style="background: none; border: none; color: var(--primary); font-size: 0.75rem; font-weight: 600; cursor: pointer;">Mark all read</button>
+                                <% } %>
+                            </div>
+                            <div style="max-height: 290px; overflow-y: auto;">
+                                <% if (userNotifications && userNotifications.length > 0) { %>
+                                    <% userNotifications.forEach(function(n) { %>
+                                        <a href="<%= n.link %>" class="notif-item" style="display: block; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); text-decoration: none; color: inherit; background: <%= n.isRead ? 'transparent' : 'rgba(99, 102, 241, 0.06)' %>; transition: background 0.2s;">
+                                            <div style="font-weight: 600; font-size: 0.82rem; color: var(--text-primary);"><%= n.title %></div>
+                                            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.15rem;"><%= n.message %></div>
+                                            <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.25rem;"><%= new Date(n.createdAt).toLocaleDateString() %></div>
+                                        </a>
+                                    <% }); %>
+                                <% } else { %>
+                                    <div style="padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.82rem;">No notifications yet</div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+
+                <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                    <div class="nav-user">
+                        <span class="nav-user-name">
+                            <% if (userBadge) { %><span title="<%= userBadge.label %> (<%= userReputation %> pts)">
+                                    <%= userBadge.emoji %>
+                                </span>
+                                <% } %>
+                                    <%= currentUser.name %>
+                        </span>
+                        <% 
+                            const isVesNav = currentUser && currentUser.email && currentUser.email.toLowerCase().endsWith('@ves.ac.in');
+                            const isInstNav = currentUser && (currentUser.userType === 'institutional' || isVesNav || currentUser.institutionName);
+                            const instNameNav = (currentUser && currentUser.institutionName) ? currentUser.institutionName : (isVesNav ? 'VES College of Arts, Science & Commerce (Autonomous)' : 'INSTITUTION');
+                        %>
+                        <% if (currentUser.role === 'admin') { %>
+                            <span class="nav-user-badge badge badge--admin">ADMIN</span>
+                        <% } else if (isInstNav) { %>
+                            <span class="nav-user-badge badge badge--institution" style="background: rgba(99, 102, 241, 0.18); color: #4f46e5; border: 1px solid rgba(99, 102, 241, 0.3); font-weight: 700;">
+                                🏫 <%= instNameNav %>
+                            </span>
+                        <% } else { %>
+                            <span class="nav-user-badge badge badge--user">INDIVIDUAL</span>
+                        <% } %>
+                    </div>
+                    <a href="/auth/profile" class="btn btn--outline btn--sm" style="margin-right: 0.5rem;">Profile</a>
+                    <a href="/auth/logout" class="btn btn--outline btn--sm">Logout</a>
+                    <% } else { %>
+                        <a href="/auth/login" class="btn btn--outline btn--sm">Login</a>
+                        <a href="/auth/register" class="btn btn--primary btn--sm">Register</a>
+                        <% } %>
+            </div>
+        </div>
+    </div>
+</nav>
